@@ -1,0 +1,11 @@
+{
+  "name": "KORA asset generator",
+  "short_name": "KORA assets",
+  "description": "Make KORA brand textures, pixel and grain or dither, from any image.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#46614B",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

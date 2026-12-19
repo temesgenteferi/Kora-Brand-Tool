@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KORA asset generator</title>
+  <meta name="description" content="Make KORA brand textures, pixel and grain or dither, from any image. Runs in your browser; images never leave your computer.">
+  <meta name="theme-color" content="#46614B">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+  <header class="top">
+    <svg class="mark" viewBox="0 0 103 103" aria-hidden="true"><path id="mark-path" fill="currentColor"/></svg>
+    <h1>Asset generator</h1>
+    <p class="tagline" id="tagline"></p>
+  </header>
+  <div class="app">
+    <aside>
+      <section>
+        <h2>Start from</h2>
+        <div class="btns" id="presets"></div>
+      </section>
+      <section>
+        <h2>Source</h2>
+        <div class="chips" id="g-source"></div>
+        <div class="sub" id="upload-box">
+          <label class="drop" id="drop" tabindex="0">
+            <strong>Drop an image here</strong>
+            <span>or click to choose one. It stays on this computer.</span>
+            <input type="file" id="file" accept="image/*" hidden>
+          </label>
+          <p class="note" id="file-name"></p>
+        </div>
+        <div class="sub" id="c-src"></div>
+      </section>
+      <section>
+        <h2>Style</h2>
+        <div class="chips" id="g-style"></div>
+        <div class="sub" id="c-style"></div>
+      </section>
+      <section>
+        <h2>Colours</h2>
+        <div class="chips" id="g-pair"></div>
+      </section>
+      <section>
+        <h2>Format</h2>
+        <div class="chips" id="g-format"></div>
+      </section>
+      <section>
+        <h2>Symbol tile</h2>
+        <div id="c-tile"></div>
+      </section>
+      <section>
+        <h2>Settings</h2>
+        <div class="btns">
+          <button class="btn ghost" id="b-link">Copy link</button>
+          <button class="btn ghost" id="b-json">Save settings</button>
+          <button class="btn ghost" id="b-load">Load settings</button>
+          <button class="btn ghost" id="b-reset">Reset</button>
+        </div>
+        <input type="file" id="jsonfile" accept=".json,application/json" hidden>
+        <p class="note">A link or settings file remakes the same asset. Your own image isn't part of it: drop it in again.</p>
+      </section>
+    </aside>
+    <main>
+      <div class="stage"><canvas id="out" width="1440" height="810" aria-label="Asset preview"></canvas></div>
+      <div class="bar">
+        <div class="chips" id="g-scale"></div>
+        <span class="info" id="info"></span>
+        <div class="btns end">
+          <button class="btn" id="b-png">Download PNG</button>
+          <button class="btn ghost" id="b-svg">Download SVG</button>
+        </div>
+      </div>
+      <p class="note" id="svgnote"></p>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

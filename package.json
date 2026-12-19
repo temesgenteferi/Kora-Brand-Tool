@@ -1,0 +1,22 @@
+{
+  "name": "kora-asset-generator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Make KORA brand textures (pixel & grain, dither) from any image, in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1"
+  }
+}
