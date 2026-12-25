@@ -10,71 +10,77 @@
   <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
-  <header class="top">
-    <svg class="mark" viewBox="0 0 103 103" aria-hidden="true"><path id="mark-path" fill="currentColor"/></svg>
-    <h1>Asset generator</h1>
-    <p class="tagline" id="tagline"></p>
-  </header>
   <div class="app">
-    <aside>
-      <section>
-        <h2>Start from</h2>
-        <div class="btns" id="presets"></div>
-      </section>
-      <section>
-        <h2>Source</h2>
-        <div class="chips" id="g-source"></div>
-        <div class="sub" id="upload-box">
-          <label class="drop" id="drop" tabindex="0">
-            <strong>Drop an image here</strong>
-            <span>or click to choose one. It stays on this computer.</span>
+    <!-- how it looks -->
+    <aside class="box" aria-label="Settings">
+      <header class="head">
+        <svg class="mark" viewBox="0 0 103 103" aria-hidden="true"><path id="mark-path" fill="currentColor"/></svg>
+        <div><h1>Asset generator</h1><p class="tagline" id="tagline"></p></div>
+      </header>
+      <div class="panel">
+        <section>
+          <div class="title"><h2>Image</h2><span class="hint" id="hint">Drag the preview to move it</span></div>
+          <div class="chips" id="g-source"></div>
+          <label class="drop" id="drop" tabindex="0" title="Choose another image">
+            <span id="file-name"></span><b>Replace</b>
             <input type="file" id="file" accept="image/*" hidden>
           </label>
-          <p class="note" id="file-name"></p>
-        </div>
-        <div class="sub" id="c-src"></div>
-      </section>
-      <section>
-        <h2>Style</h2>
-        <div class="chips" id="g-style"></div>
-        <div class="sub" id="c-style"></div>
-      </section>
-      <section>
-        <h2>Colours</h2>
-        <div class="chips" id="g-pair"></div>
-      </section>
-      <section>
-        <h2>Format</h2>
-        <div class="chips" id="g-format"></div>
-      </section>
-      <section>
-        <h2>Symbol tile</h2>
-        <div id="c-tile"></div>
-      </section>
-      <section>
-        <h2>Settings</h2>
-        <div class="btns">
-          <button class="btn ghost" id="b-link">Copy link</button>
-          <button class="btn ghost" id="b-json">Save settings</button>
-          <button class="btn ghost" id="b-load">Load settings</button>
-          <button class="btn ghost" id="b-reset">Reset</button>
-        </div>
-        <input type="file" id="jsonfile" accept=".json,application/json" hidden>
-        <p class="note">A link or settings file remakes the same asset. Your own image isn't part of it: drop it in again.</p>
-      </section>
+          <div class="ctls" id="c-src"></div>
+        </section>
+        <section>
+          <div class="title"><h2>Style</h2></div>
+          <div class="chips" id="g-look"></div>
+          <div class="ctls" id="c-style"></div>
+        </section>
+        <section>
+          <div class="title"><h2>Colour</h2></div>
+          <div class="chips swatches" id="g-pair"></div>
+        </section>
+      </div>
+      <footer class="foot">
+        <button class="btn ghost" id="b-link" title="A link that reopens these settings. Your own image isn't part of it.">Copy link</button>
+        <button class="btn ghost" id="b-reset">Reset</button>
+      </footer>
     </aside>
-    <main>
-      <div class="stage"><canvas id="out" width="1440" height="810" aria-label="Asset preview"></canvas></div>
+
+    <!-- the asset -->
+    <main class="box view">
+      <canvas id="out" width="1440" height="810" tabindex="0" role="img" aria-label="Asset preview. Drag, or use the arrow keys, to move the image."></canvas>
+      <label class="empty" id="empty" for="file" tabindex="0" hidden>
+        <strong>Drop an image here</strong>
+        <span>or click to choose one. It stays on this computer.</span>
+      </label>
+    </main>
+
+    <!-- how it comes out -->
+    <div class="box dock" role="group" aria-label="Output">
+      <div class="player" id="player" hidden>
+        <div class="chips" id="g-mtype"></div>
+        <button class="play" id="b-play" aria-label="Play">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+        </button>
+        <input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Position in the motion">
+        <span class="time" id="time">0.0 / 0.0 s</span>
+        <button class="play" id="b-loop" aria-label="Loop" title="Loop">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="line" d="M3 7.5V6a2 2 0 0 1 2-2h8M10.5 1.5 13 4l-2.5 2.5M13 8.5V10a2 2 0 0 1-2 2H3M5.5 14.5 3 12l2.5-2.5"/></svg>
+        </button>
+        <span class="sel"><select id="length" aria-label="Length" title="Length"></select></span>
+        <span class="sel"><select id="fps" aria-label="Frame rate" title="Frame rate"><option value="24">24 fps</option><option value="30">30 fps</option></select></span>
+      </div>
       <div class="bar">
-        <div class="chips" id="g-scale"></div>
-        <span class="info" id="info"></span>
+        <div class="field"><h2>Output</h2><div class="chips" id="g-mode"></div></div>
+        <div class="field"><h2><label for="format">Format</label></h2><span class="sel"><select id="format"></select></span></div>
+        <div class="field"><h2>Size <span class="info" id="info"></span></h2><div class="chips" id="g-scale"></div></div>
         <div class="btns end">
-          <button class="btn" id="b-png">Download PNG</button>
-          <button class="btn ghost" id="b-svg">Download SVG</button>
+          <button class="btn ghost" id="b-copy" data-mode="still">Copy image</button>
+          <button class="btn ghost" id="b-svg" data-mode="still">SVG</button>
+          <button class="btn" id="b-png" data-mode="still">Download PNG</button>
+          <button class="btn ghost" id="b-frames" data-mode="motion" hidden>PNG frames</button>
+          <button class="btn ghost" id="b-webm" data-mode="motion" hidden>WebM</button>
+          <button class="btn" id="b-mp4" data-mode="motion" hidden>Download MP4</button>
         </div>
       </div>
-      <p class="note" id="svgnote"></p>
-    </main>
+    </div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/src/main.ts"></script>

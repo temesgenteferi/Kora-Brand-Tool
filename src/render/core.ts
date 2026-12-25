@@ -1,5 +1,6 @@
 // Pure rendering: the same code runs in the worker (OffscreenCanvas) and, as a fallback, on the page.
 import { brand, dims, pairOf, DESIGN_WIDTH, type Settings } from "../types";
+import { planAt, type FramePlan } from "./motion";
 
 export type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;
 export type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
@@ -27,7 +28,8 @@ export class Renderer {
   private upload: ImageBitmap | null = null;
   private uploadKey = "";
   private symbolCanvas: AnyCanvas | null = null;
-  private lumCache = { key: "", data: new Float32Array(0) };
+  private lumCache = new Map<string, Float32Array<ArrayBuffer>>();
+  private layerCache = new Map<string, Layer>();
   private symbolPath: Path2D;
 
   constructor(private make: (w: number, h: number) => AnyCanvas) {
@@ -68,7 +70,8 @@ export class Renderer {
       y = clamp(y, Math.min(0, sh - ch), Math.max(0, sh - ch));
     }
     const key = [s.source, this.uploadKey, sw, sh, x, y, cw, ch, w, h].join();
-    if (this.lumCache.key !== key) {
+    let base = this.lumCache.get(key);
+    if (!base) {
       // halve step by step for clean averaging, then draw at the working size
       let cur: Img = im, cx = x, cy = y, cW = cw, cH = ch;
       while (cW > w * 2.2 && cH > h * 2.2) {
@@ -82,9 +85,11 @@ export class Renderer {
       cx2.drawImage(cur, cx, cy, cW, cH, 0, 0, w, h);
       const d = cx2.getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) L[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
-      this.lumCache = { key, data: L };
+      base = L;
+      this.lumCache.set(key, L);
+      if (this.lumCache.size > 12) this.lumCache.delete(this.lumCache.keys().next().value!);
     }
-    let L = Float32Array.from(this.lumCache.data);
+    let L = Float32Array.from(base);
     const r = Math.round((s.src.blur * w) / DESIGN_WIDTH);
     if (r > 0) L = boxBlur(L, w, h, r);
     const { contrast: k, bright: b, invert } = s.src;
@@ -102,14 +107,27 @@ export class Renderer {
     return c;
   }
 
-  build(s: Settings): Layer {
+  /** The picture for a frame plan, cached so a motion's repeated states draw instantly. */
+  build(s: Settings, plan: FramePlan = { seed: 7, jitter: 0, tile: 1 }): Layer {
+    const { tile: _t, ...look } = plan;
+    const { motion: _m, tile: _tl, scale: _sc, ...rest } = s;
+    const key = JSON.stringify([rest, look, this.uploadKey]);
+    const hit = this.layerCache.get(key);
+    if (hit) { this.layerCache.delete(key); this.layerCache.set(key, hit); return hit; }
+    const layer = this.buildFresh(s, plan);
+    this.layerCache.set(key, layer);
+    if (this.layerCache.size > 8) this.layerCache.delete(this.layerCache.keys().next().value!);
+    return layer;
+  }
+
+  private buildFresh(s: Settings, plan: FramePlan): Layer {
     const { W, H } = dims(s), P = pairOf(s);
     const layer: Layer = { empty: false, rects: [], raster: null, vector: true, why: "" };
     if (!this.source(s)) return { ...layer, empty: true, vector: false };
 
     if (s.style === "pixel") {
       const g = s.pixel.grain, w = Math.ceil(W / g), h = Math.ceil(H / g), L = this.lum(s, w, h)!;
-      const b = Math.max(1, Math.round(s.pixel.block / g)), lv = s.pixel.levels;
+      const b = Math.max(1, Math.round((plan.block ?? s.pixel.block) / g)), lv = s.pixel.levels;
       const S = sat(L, w, h), bw = Math.ceil(w / b), bh = Math.ceil(h / b), Q = new Float32Array(bw * bh);
       for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
         const m = satMean(S, w, bx * b, by * b, Math.min(w, bx * b + b), Math.min(h, by * b + b));
@@ -129,15 +147,17 @@ export class Renderer {
         }
         return layer;
       }
-      const r = rng(7);
+      const r = rng(plan.seed);
       layer.raster = { c: this.rasterOf(s, w, h, (i) => r() < 0.06 + 0.9 * Q[Math.floor(Math.floor(i / w) / b) * bw + Math.floor((i % w) / b)]), w: w * g, h: h * g };
       layer.vector = false;
-      layer.why = "Grain is single dots: use PNG, or choose Flat tints for SVG.";
+      layer.why = "Grain is single dots: use PNG, or choose Flat for SVG.";
       return layer;
     }
 
     // dither
-    const d = s.dither.dot, w = Math.ceil(W / d), h = Math.ceil(H / d), L = this.lum(s, w, h)!, out = dither(L, w, h, s.dither.algo);
+    const d = plan.dot ?? s.dither.dot, w = Math.ceil(W / d), h = Math.ceil(H / d), L = this.lum(s, w, h)!;
+    if (plan.jitter > 0) { const r = rng(plan.seed * 7919); for (let i = 0; i < L.length; i++) L[i] = clamp01(L[i] + (r() - 0.5) * 2 * plan.jitter); }
+    const out = dither(L, w, h, s.dither.algo, plan.seed);
     layer.raster = { c: this.rasterOf(s, w, h, (i) => out[i] === 1), w: w * d, h: h * d };
     layer.vector = false;
     layer.why = "Dither is single dots: use PNG (3× stays sharp).";
@@ -145,26 +165,31 @@ export class Renderer {
   }
 
   /** Draws a layer at scale k into a canvas sized W·k × H·k. */
-  draw(ctx: Ctx, layer: Layer, s: Settings, k: number) {
+  draw(ctx: Ctx, layer: Layer, s: Settings, k: number, tileIn = 1) {
     const { W, H } = dims(s), P = pairOf(s);
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.fillStyle = P.ground; ctx.fillRect(0, 0, W, H);
     if (layer.empty) {
       ctx.fillStyle = P.ink; ctx.font = `500 ${Math.round(W / 40)}px Geist, system-ui, sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("Drop an image in Source to start", W / 2, H / 2);
+      ctx.fillText("Drop an image here to start", W / 2, H / 2);
       return;
     }
     if (layer.raster) { ctx.imageSmoothingEnabled = false; ctx.drawImage(layer.raster.c, 0, 0, layer.raster.w, layer.raster.h); }
     for (const [x, y, w, h, f] of layer.rects) { ctx.fillStyle = f; ctx.fillRect(x, y, w + 0.4 / k, h + 0.4 / k); }
-    if (s.tile.on) {
+    if (s.tile.on && tileIn > 0) {
       const t = tileGeo(s), [fill, mark] = tileColors(s);
+      // the tile arrives at the end of a reveal: fades in while settling from 92% to full size
+      ctx.save(); ctx.globalAlpha = tileIn;
+      const z = 0.92 + 0.08 * tileIn;
+      ctx.translate(t.x, t.y); ctx.scale(z, z); ctx.translate(-t.x, -t.y);
       if (fill) {
         ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(t.x - t.s / 2, t.y - t.s / 2, t.s, t.s, t.r); ctx.fill();
         if (s.tile.outline) { ctx.strokeStyle = fill === P.ink ? P.ground : P.ink; ctx.lineWidth = 2; ctx.stroke(); }
       }
       ctx.save(); ctx.translate(t.x - t.m / 2, t.y - t.m / 2); ctx.scale(t.m / brand.symbol.viewBox, t.m / brand.symbol.viewBox);
       ctx.fillStyle = mark; ctx.fill(this.symbolPath); ctx.restore();
+      ctx.restore();
     }
   }
 
@@ -172,6 +197,12 @@ export class Renderer {
     const { W, H } = dims(s), c = this.make(Math.round(W * k), Math.round(H * k));
     this.draw(this.ctx(c), this.build(s), s, k);
     return c;
+  }
+
+  /** Draws the motion frame at time t (seconds) into an existing canvas at scale k. */
+  drawFrame(c: AnyCanvas, s: Settings, t: number, k: number) {
+    const plan = planAt(s, t);
+    this.draw(this.ctx(c), this.build(s, plan), s, k, plan.tile);
   }
 }
 
@@ -203,14 +234,14 @@ export function toSVG(layer: Layer, s: Settings): string {
   return o.join("\n");
 }
 
-function dither(L: Float32Array<ArrayBuffer>, w: number, h: number, algo: Settings["dither"]["algo"]): Uint8Array {
+function dither(L: Float32Array<ArrayBuffer>, w: number, h: number, algo: Settings["dither"]["algo"], seed = 3): Uint8Array {
   const out = new Uint8Array(w * h);
   if (algo === "bayer") {
     const M = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
     for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; out[i] = L[i] > (M[(y & 7) * 8 + (x & 7)] + 0.5) / 64 ? 1 : 0; }
     return out;
   }
-  if (algo === "noise") { const r = rng(3); for (let i = 0; i < w * h; i++) out[i] = L[i] > r() ? 1 : 0; return out; }
+  if (algo === "noise") { const r = rng(seed === 7 ? 3 : seed); for (let i = 0; i < w * h; i++) out[i] = L[i] > r() ? 1 : 0; return out; }
   const kern = algo === "floyd"
     ? [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]]
     : [[1, 0, 1 / 8], [2, 0, 1 / 8], [-1, 1, 1 / 8], [0, 1, 1 / 8], [1, 1, 1 / 8], [0, 2, 1 / 8]];

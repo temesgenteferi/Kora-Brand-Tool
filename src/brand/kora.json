@@ -6,7 +6,10 @@
   "fileprefix": "kora",
   "symbol": {
     "viewBox": 103,
-    "centre": [0.549, 0.499],
+    "centre": [
+      0.549,
+      0.499
+    ],
     "path": "M92.3922 102.773L82.757 102.773L82.757 61.0252L92.3922 51.39L92.3922 102.773ZM92.3922 0.00659913L82.757 0.00659944L82.7603 41.7449L92.3988 51.3834L92.3922 0.00659913ZM71.6897 0.0263987H62.0546V21.0787L71.6963 30.7205L71.6897 0.0263987ZM71.6897 72.0924L62.0513 81.7309L62.0579 102.79L71.693 102.79L71.6897 72.0924ZM51.0071 87.2579L56.5242 87.2579L20.676 51.4098L56.544 15.5418L51.0203 15.5484L51.0203 0.0131982L41.3587 0L41.3653 15.5286L35.835 15.5286L30.2914 21.0721L30.298 0.0263976L20.653 0.0230992L20.6464 30.7172L9.64508 41.7185L9.64179 0.0131988L0 0.00659913L0 102.773L9.64178 102.78L9.64508 61.035L20.6893 72.0792V102.78H30.3376L30.3343 81.7243L35.8779 87.2678L41.4016 87.2744L41.3983 102.806L51.0434 102.803L51.0071 87.2579Z"
   },
   "colors": {
@@ -15,60 +18,90 @@
     "ink": "#2B2723"
   },
   "pairs": [
-    { "id": "green-lime", "name": "Green on lime", "ink": "#46614B", "ground": "#F5FFDD" },
-    { "id": "green-paper", "name": "Green on paper", "ink": "#46614B", "ground": "#FAF8F4" },
-    { "id": "ink-paper", "name": "Ink on paper", "ink": "#2B2723", "ground": "#FAF8F4" },
-    { "id": "deep-sage", "name": "Deep on sage", "ink": "#1E2B21", "ground": "#D3DDBD" },
-    { "id": "deep-sun", "name": "Deep on sun", "ink": "#1E2B21", "ground": "#C9DB8E" },
-    { "id": "sun-deep", "name": "Sun on deep", "ink": "#C9DB8E", "ground": "#1E2B21" },
-    { "id": "lime-green", "name": "Lime on green", "ink": "#F5FFDD", "ground": "#46614B" },
-    { "id": "paper-ink", "name": "Paper on ink", "ink": "#FAF8F4", "ground": "#2B2723" }
+    {
+      "id": "green-lime",
+      "name": "Green on lime",
+      "ink": "#46614B",
+      "ground": "#F5FFDD"
+    },
+    {
+      "id": "green-paper",
+      "name": "Green on paper",
+      "ink": "#46614B",
+      "ground": "#FAF8F4"
+    },
+    {
+      "id": "ink-paper",
+      "name": "Ink on paper",
+      "ink": "#2B2723",
+      "ground": "#FAF8F4"
+    },
+    {
+      "id": "deep-sage",
+      "name": "Deep on sage",
+      "ink": "#1E2B21",
+      "ground": "#D3DDBD"
+    },
+    {
+      "id": "deep-sun",
+      "name": "Deep on sun",
+      "ink": "#1E2B21",
+      "ground": "#C9DB8E"
+    },
+    {
+      "id": "sun-deep",
+      "name": "Sun on deep",
+      "ink": "#C9DB8E",
+      "ground": "#1E2B21"
+    },
+    {
+      "id": "lime-green",
+      "name": "Lime on green",
+      "ink": "#F5FFDD",
+      "ground": "#46614B"
+    },
+    {
+      "id": "paper-ink",
+      "name": "Paper on ink",
+      "ink": "#FAF8F4",
+      "ground": "#2B2723"
+    }
   ],
   "formats": [
-    { "id": "16x9", "name": "16:9", "ratio": 1.7778 },
-    { "id": "1x1", "name": "1:1", "ratio": 1 },
-    { "id": "4x5", "name": "4:5", "ratio": 0.8 },
-    { "id": "9x16", "name": "9:16", "ratio": 0.5625 },
-    { "id": "a4", "name": "A4", "ratio": 0.70707 },
-    { "id": "card", "name": "Card 85×55", "ratio": 1.54545 },
-    { "id": "banner", "name": "Banner 4:1", "ratio": 4 }
-  ],
-  "presets": [
     {
-      "name": "K1 · Your photo",
-      "settings": {
-        "source": "upload", "style": "pixel", "pair": "green-lime",
-        "src": { "zoom": 1, "fx": 0.5, "fy": 0.5, "blur": 6, "contrast": 1.25, "bright": 0, "invert": false },
-        "pixel": { "block": 18, "levels": 4, "tone": "grain", "grain": 1 },
-        "tile": { "on": true, "size": 33, "fill": "primary", "outline": false, "cx": 0.5, "cy": 0.5 }
-      }
+      "id": "16x9",
+      "name": "16:9",
+      "ratio": 1.7778
     },
     {
-      "name": "K1 · Symbol",
-      "settings": {
-        "source": "symbol", "style": "pixel", "pair": "green-lime",
-        "src": { "zoom": 0.76, "fx": 0.549, "fy": 0.499, "blur": 27, "contrast": 1.1, "bright": 0, "invert": false },
-        "pixel": { "block": 18, "levels": 4, "tone": "grain", "grain": 1 },
-        "tile": { "on": true, "size": 33, "fill": "primary", "outline": false, "cx": 0.5, "cy": 0.5 }
-      }
+      "id": "1x1",
+      "name": "1:1",
+      "ratio": 1
     },
     {
-      "name": "Flat tints · Symbol",
-      "settings": {
-        "source": "symbol", "style": "pixel", "pair": "deep-sage",
-        "src": { "zoom": 0.76, "fx": 0.549, "fy": 0.499, "blur": 27, "contrast": 1.1, "bright": 0, "invert": false },
-        "pixel": { "block": 24, "levels": 5, "tone": "tint", "grain": 1 },
-        "tile": { "on": true, "size": 26, "fill": "ink", "outline": false, "cx": 0.5, "cy": 0.5 }
-      }
+      "id": "4x5",
+      "name": "4:5",
+      "ratio": 0.8
     },
     {
-      "name": "Dither · Your photo",
-      "settings": {
-        "source": "upload", "style": "dither", "pair": "ink-paper",
-        "src": { "zoom": 1, "fx": 0.5, "fy": 0.5, "blur": 0, "contrast": 1.25, "bright": 0, "invert": false },
-        "dither": { "dot": 3, "algo": "atkinson" },
-        "tile": { "on": false, "size": 22, "fill": "primary", "outline": false, "cx": 0.5, "cy": 0.5 }
-      }
+      "id": "9x16",
+      "name": "9:16",
+      "ratio": 0.5625
+    },
+    {
+      "id": "a4",
+      "name": "A4",
+      "ratio": 0.70707
+    },
+    {
+      "id": "card",
+      "name": "Card 85×55",
+      "ratio": 1.54545
+    },
+    {
+      "id": "banner",
+      "name": "Banner 4:1",
+      "ratio": 4
     }
   ]
 }
