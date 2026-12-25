@@ -15,7 +15,7 @@ interface Ctl { k: string; l: string; min: number; max: number; step: number; u:
 const R = (k: string, l: string, min: number, max: number, step: number, u = ""): Ctl => ({ k, l, min, max, step, u });
 const CTL = {
   src: [R("src.zoom", "Zoom", 0.3, 4, 0.01, "×"), R("src.contrast", "Contrast", 0.3, 3, 0.01), R("src.blur", "Softness", 0, 80, 1, "px")],
-  pixel: [R("pixel.block", "Block size", 4, 80, 1, "px"), R("pixel.levels", "Tones", 2, 8, 1), R("pixel.grain", "Grain size", 1, 4, 1, "px")],
+  pixel: [R("pixel.block", "Block size", 2, 80, 1, "px"), R("pixel.levels", "Tones", 2, 8, 1), R("pixel.grain", "Grain size", 1, 4, 1, "px")],
   dither: [R("dither.dot", "Dot size", 1, 8, 1, "px")],
 };
 const PATTERNS = [["atkinson", "Atkinson"], ["floyd", "Floyd–Steinberg"], ["bayer", "Ordered"], ["noise", "Random"]];

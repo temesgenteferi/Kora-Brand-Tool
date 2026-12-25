@@ -46,7 +46,7 @@ export const DEFAULTS: Settings = {
   pair: brand.pairs[0].id,
   format: brand.formats[0].id,
   scale: 2,
-  src: { zoom: 0.76, fx: brand.symbol.centre[0], fy: brand.symbol.centre[1], blur: 27, contrast: 1.1, bright: 0, invert: false },
+  src: { zoom: 0.43, fx: brand.symbol.centre[0], fy: brand.symbol.centre[1], blur: 11, contrast: 1.5, bright: 0, invert: false },
   pixel: { block: 18, levels: 4, tone: "grain", grain: 1 },
   dither: { dot: 3, algo: "atkinson" },
   tile: { on: false, size: 33, fill: "primary", outline: false, cx: 0.5, cy: 0.5 },
